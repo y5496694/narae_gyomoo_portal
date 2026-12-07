@@ -1,6 +1,6 @@
 ---
 name: narae-gyomu-edufine
-description: "나래교무 업무포털의 K-에듀파인 웹 업무. 문서등록대장 검색, 진행 문서·공람 목록 조회와 공문 내용 정리에 사용한다. 열린 공문의 본문과 첨부는 같은 팩의 WXS CLI로만 처리한다."
+description: "나래교무 업무포털의 K-에듀파인 업무. 문서등록대장·진행 문서·공람을 조회하고, 학교회계 사업담당의 기존 품의·담당 예산과 잔액을 조회하거나 신규 품의를 작성·저장한다. 열린 공문은 WXS CLI로 처리한다."
 ---
 
 # 나래교무 업무포털 — 에듀파인
@@ -11,6 +11,7 @@ description: "나래교무 업무포털의 K-에듀파인 웹 업무. 문서등�
 | --- | --- |
 | 문서 검색·기안자별 목록·문서정보 확인 | [문서등록대장](references/document-register.md) |
 | 진행 중인 문서·공람대기·공람완료 확인 | [진행 문서와 공람](references/circulation.md) |
+| 학교회계 기존 품의·담당 예산·집행 잔액 조회, 신규 품의 작성 및 저장 | [학교회계 사업담당](references/school-accounting.md) |
 | 사용자가 맡긴 재기안 후 중복 회수본 정리 | [회수본 정리와 결과 검증](references/recalled-cleanup.md) |
 | 검색한 공문 열람·열린 표준 양식 작성·임시저장 | [WXS 연결](references/wxs-cli.md) → [WXS 스킬](../wxs-cli/SKILL.md) |
 
