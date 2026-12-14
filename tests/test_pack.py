@@ -21,7 +21,9 @@ class PackTests(unittest.TestCase):
 
     def test_skill_names_match_folders_and_have_descriptions(self):
         skills = list((ROOT / 'skills').glob('*/SKILL.md'))
-        self.assertEqual(len(skills), 4)
+        self.assertEqual({doc.parent.name for doc in skills}, {
+            'narae-gyomu-work-portal', 'narae-gyomu-neis', 'narae-gyomu-edufine',
+            'narae-gyomu-edmgr', 'wxs-cli'})
         for doc in skills + list((ROOT / 'compat').glob('*/SKILL.md')):
             text = doc.read_text(encoding='utf-8-sig')
             self.assertTrue(text.startswith('---\n'))

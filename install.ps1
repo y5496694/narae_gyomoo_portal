@@ -34,7 +34,7 @@ function Test-SamePackFiles([string]$Source, [string]$Target) {
 }
 
 $portalJobs = @()
-foreach ($portalName in @('narae-gyomu-work-portal', 'narae-gyomu-neis', 'narae-gyomu-edufine', 'wxs-cli')) {
+foreach ($portalName in @('narae-gyomu-work-portal', 'narae-gyomu-neis', 'narae-gyomu-edufine', 'narae-gyomu-edmgr', 'wxs-cli')) {
     $portalJobs += [pscustomobject]@{
         Name = $portalName
         Source = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot "skills\$portalName"))

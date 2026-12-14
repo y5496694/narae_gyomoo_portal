@@ -7,7 +7,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 POWERSHELL = shutil.which('powershell.exe')
-SKILLS = ('narae-gyomu-work-portal', 'narae-gyomu-neis', 'narae-gyomu-edufine', 'wxs-cli')
+SKILLS = ('narae-gyomu-work-portal', 'narae-gyomu-neis', 'narae-gyomu-edufine', 'narae-gyomu-edmgr', 'wxs-cli')
 
 
 @unittest.skipUnless(POWERSHELL, 'Windows PowerShell is required')

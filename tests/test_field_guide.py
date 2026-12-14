@@ -47,6 +47,43 @@ class GuideTests(unittest.TestCase):
             self.assertIn(text, doc)
         self.assertNotIn('~~~', doc)
         self.assertNotIn('**', doc)
+        self.assertNotIn('공람완료 상세 절차는 이번 탐색', doc)
+        self.assertIn('실제 목록 조회와 공람일시·처리유형', doc)
+
+    def check_book(self, doc, count):
+        p = GuidePage()
+        p.feed(doc)
+        self.assertEqual(len(set(p.targets)), count)
+        self.assertEqual([a for a in p.links if a.startswith('#p')], p.targets)
+        self.assertEqual(p.links.count('#home'), count+1)
+        self.assertLessEqual(p.topics, p.filters)
+        for token in ('@@', '**', '~~~', '](https://'):
+            self.assertNotIn(token, doc)
+        return p
+
+    def test_supplement_covers_both_systems(self):
+        doc = guide['build'](supplement=True)
+        p = self.check_book(doc, 17)
+        self.assertEqual(p.topics, {'edmgr', 'neis', 'duty', 'special', 'help'})
+        for name in ('기관접수대기', '강제종료·공람', '제출진행상태', '전송일시',
+                     '에듀파인연계결재진행상태조회', '육아시간실적조회', '통계항목별 진행현황 조회'):
+            self.assertIn(name, doc)
+
+    def test_iep_is_standalone_with_no_saved_pupil_data(self):
+        doc = guide['build'](iep=True)
+        p = self.check_book(doc, 15)
+        self.assertEqual(p.topics, {'prep', 'plan', 'evaluate', 'transfer', 'review'})
+        self.assertEqual(doc.count('type="checkbox"'), 12)
+        for source in ('prize.cbe.go.kr', 'www.goe.go.kr', 'www.law.go.kr'):
+            self.assertTrue(any(url.startswith('https://'+source+'/') for url in p.links))
+        for term in ('localStorage', 'sessionStorage', 'fetch(', 'document.cookie'):
+            self.assertNotIn(term, doc)
+        for period in ('학기별', '월별'):
+            for role in ('교과담당','담임'):
+                self.assertIn(period+'개별화교육계획/평가조회('+role+')', doc)
+        for term in ('전입생개별화교육추가조회및승인', '마감이후수정이력조회', '전송현황', '수강학생편성'):
+            self.assertIn(term, doc)
+        self.assertNotIn('<a ', guide['inline']('[link](https://www.goe.go.kr.invalid/a)'))
 
     def test_invalid_tables_fail_and_raw_html_is_escaped(self):
         with self.assertRaises(ValueError):

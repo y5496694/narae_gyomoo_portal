@@ -11,10 +11,10 @@ description: "나래교무 업무포털의 K-에듀파인 사용법과 메뉴 �
 | --- | --- |
 | 사용법, 메뉴 찾기, 업무별 안내서, 오프라인 검색 | [K-에듀파인 업무 길잡이](references/field-guide.md) · [화면별 확인 기록](references/screen-checks.md) |
 | 결재대기·예정·내문서함·다년도검색·발송현황·공람이력, 메모·인계인수·공문게시판·단위과제·지식맵 | [실제 조회 조건과 범위](references/screen-checks.md)에서 화면을 구별한 뒤 [길잡이](references/field-guide.md)의 해당 주제를 따른다. |
-| 자료집계·제출 이력·교데통 | [이관 공지와 과거 자료](references/field-guide.md)를 확인한다. 화면에 표시된 기존 자료집계 열람 종료일은 2026-12-31이다. 이후 접근 가능 여부와 새 제출 경로는 최신 공지를 대조한다. |
+| 자료집계·제출 이력·교데통 | [이관 공지와 과거 자료](references/field-guide.md)를 확인한다. 기존 자료집계의 열람 종료 안내는 2026-12-31이다. 새 제출 건은 시행 공문과 [교데통 스킬](../narae-gyomu-edmgr/SKILL.md)에서 경로·제출번호·기한을 확인한다. |
 | 사업관리카드·부서사업·상품권·급식·검사검수 | [학교회계 조회 화면](references/screen-checks.md)에서 조회한다. 검수 처리·위임·수령 확인은 별도 업무다. |
 | 문서 검색·기안자별 목록·문서정보 확인 | [문서등록대장](references/document-register.md) |
-| 진행 중인 문서·공람대기·공람완료 확인 | [진행 문서와 공람](references/circulation.md) |
+| 진행 중인 문서·공람대기·공람완료 확인 | [진행 문서와 공람](references/circulation.md) · [공람완료 목록 진입 문제](references/circulation-menu.md) |
 | 학교회계 기존 품의·담당 예산·집행 잔액 조회, 신규 품의 작성 및 저장 | [학교회계 사업담당](references/school-accounting.md) |
 | 추경 대조·학교 장바구니·품의 붙임 검수·결재 경로·재정기안 반송·수정 후 재기안 | [지출품의 대조와 재정기안](references/requisition-handoff.md) |
 | 사용자가 맡긴 재기안 후 중복 회수본 정리 | [회수본 정리와 결과 검증](references/recalled-cleanup.md) |

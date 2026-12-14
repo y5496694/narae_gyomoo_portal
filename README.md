@@ -1,6 +1,6 @@
 # 나래교무 업무포털
 
-업무포털을 통해 나이스와 K-에듀파인의 학교 업무를 처리하는 스킬 팩입니다. **웹은 브라우저 컨트롤, 열린 공문서 에디터는 이 팩에 포함된 WXS CLI만** 사용합니다. 업무포털 로그인은 사용자 직접 로그인을 우선하고, 요청받은 자동 로그인은 차단 가능성을 안내한 뒤 1회만 시도합니다.
+업무포털에서 나이스·교데통·K-에듀파인의 학교 업무를 처리하는 스킬 팩입니다. **웹은 브라우저 컨트롤, 열린 공문서 에디터는 이 팩에 포함된 WXS CLI만** 사용합니다. 업무포털 로그인은 사용자 직접 로그인을 우선하고, 요청받은 자동 로그인은 차단 가능성을 안내한 뒤 1회만 시도합니다.
 
 저장소: [y5496694/narae_gyomoo_portal](https://github.com/y5496694/narae_gyomoo_portal)
 
@@ -8,7 +8,10 @@
 나래교무 업무포털
 ├─ 공통: 교육청 설정 · 로그인 · 개인 인증서
 ├─ 나이스
-│  └─ 복무: 연가/조퇴 초안 · 결재경로 지정
+│  ├─ 복무 · 인사 · 연수 · 외부활동 · 연계결재
+│  └─ 특수교육 · 개별화교육계획과 평가 · 전입 및 전송 · 통계
+├─ 교데통
+│  └─ 데이터취합 · 기관접수대기와 내담당 · 요청 및 제출 이력 · 카드 검색
 └─ 에듀파인
    ├─ 문서등록대장 · 문서진행 · 공람대기/완료 조회
    └─ WXS 공문서 에디터
@@ -17,7 +20,13 @@
       └─ 표준 기안 양식 입력 · 요청된 임시저장
 ```
 
-## K-에듀파인 업무 길잡이
+## 교직원 업무 길잡이
+
+| 자료 | 주요 내용 |
+| --- | --- |
+| [나이스 개별화교육계획 실무](skills/narae-gyomu-neis/references/iep.md) | 특수학급 편성, 담임·교과담당의 학기별·월별 조회, 목표와 평가 예시 두 편, 마감 뒤 정정, 전입·전송과 학기말 점검표. HTML 체크 결과는 브라우저에 저장하지 않습니다. |
+| [교데통](skills/narae-gyomu-edmgr/references/field-guide.md)과 [나이스](skills/narae-gyomu-neis/references/field-guide.md) | 제출번호와 진행상태, 데이터관리카드, 복무·증명서·연수·연계결재, 특수교육통계. [나이스 확인 범위](skills/narae-gyomu-neis/references/screen-checks.md)도 함께 보세요. |
+| [K-에듀파인](skills/narae-gyomu-edufine/references/field-guide.md) | 공람완료 실제 목록의 조회 조건을 반영했습니다. 이전 프로그램에서 메뉴 진입이 막히면 [브라우저 호환 안내](skills/narae-gyomu-edufine/references/circulation-menu.md)를 확인하세요. |
 
 [교직원용 안내서 20개 주제](skills/narae-gyomu-edufine/references/field-guide.md)와 [화면별 확인 기록](skills/narae-gyomu-edufine/references/screen-checks.md)에서 메뉴 경로와 조회 조건, 결과를 확인하는 법을 찾을 수 있습니다. 문서와 결재, 메모·인계인수, 자료집계 이관, 지식관리, 예산·검수, 품의 정정부터 재기안까지 다룹니다. 메뉴 확인과 실제 처리 검증을 구분했습니다.
 
@@ -25,6 +34,8 @@
 
 ```powershell
 python -X utf8 skills/narae-gyomu-edufine/scripts/build_guide.py "K-에듀파인 업무 길잡이.html"
+python -X utf8 skills/narae-gyomu-edufine/scripts/build_guide.py --supplement "교데통과 나이스 업무 길잡이.html"
+python -X utf8 skills/narae-gyomu-edufine/scripts/build_guide.py --iep "나이스 개별화교육계획 실무.html"
 ```
 
 ## 현재 지원 범위
@@ -33,6 +44,8 @@ python -X utf8 skills/narae-gyomu-edufine/scripts/build_guide.py "K-에듀파인
 | --- | --- | --- |
 | 업무포털 | 충북 기본 접속, 직접 로그인 우선·자동 1회, 개인별 로컬 인증서 도우미, 시스템 진입 | 로그인된 Chrome의 시스템 진입 확인. 자동 로그인의 서버 차단 가능성과 실패 후 직접 로그인 원칙 명시 |
 | 나이스 | 복무 → 개인근무상황관리 → 연가/조퇴 입력 → 개인결재선 지정 → 최종 상신 전 정지 | 사용자 허가의 더미 입력으로 실기 확인 |
+| 나이스 업무 안내 | 복무·인사·연수·외부활동·연계결재 및 특수학급 계획과 통계 | 메뉴·조건·목록 열을 확인. 개인 급여·평정, 학생별 상세 입력과 마감·전송 제외 |
+| 교데통 | 제출·요청·기관제출자료와 서식, 통합검색·데이터관리카드 | 실제 화면과 검색 조건 확인. 공동 접수·제출·승인·카드 변경 제외 |
 | 에듀파인 | 등록대장 검색, 문서진행·업무담당확인·공람대기/완료 조회 | 현재 메뉴와 iframe 경로 확인. 공람 기본값 최근 한 달, 모든 페이지와 실제 날짜 대조 |
 | WXS | 본문·첨부 저장, 한 건씩 읽고 닫기·제목 확인 후 숨기기, 기존 표준 양식·임시저장 | 실제 읽기 전용 공문과 첨부 저장·창 닫기 확인. 최초 창 활성화 방지는 보장하지 않음. 쓰기는 기존 오프라인 검증 범위 유지 |
 
@@ -93,7 +106,11 @@ python $naraeWxs doctor
 
 > `$wxs-cli`로 열린 표준 기안 양식에 내가 지정한 항목을 입력하고 임시저장해 줘. 결재올림은 하지 마.
 
-단계별 스킬을 직접 사용할 수도 있습니다: [업무포털](skills/narae-gyomu-work-portal/SKILL.md), [나이스](skills/narae-gyomu-neis/SKILL.md), [에듀파인](skills/narae-gyomu-edufine/SKILL.md), [WXS](skills/wxs-cli/SKILL.md). 나이스·에듀파인 스킬은 팩에 포함된 업무포털 공통 절차를 함께 사용합니다.
+> 나이스 특수교육에서 이번 학기 담임과 교과담당이 각각 어디서 월별 평가를 확인하는지 알려 줘. 학생 자료는 열지 마.
+
+> 교데통에서 요청받은 자료의 마감일과 제출방법을 찾아 줘. 접수나 제출은 하지 마.
+
+단계별로 [업무포털](skills/narae-gyomu-work-portal/SKILL.md), [나이스](skills/narae-gyomu-neis/SKILL.md), [교데통](skills/narae-gyomu-edmgr/SKILL.md), [에듀파인](skills/narae-gyomu-edufine/SKILL.md), [WXS](skills/wxs-cli/SKILL.md)를 사용할 수 있습니다. 각 시스템은 팩에 포함된 업무포털 공통 절차를 함께 사용합니다.
 
 ## 저장소 구성과 개발
 
@@ -101,6 +118,7 @@ python $naraeWxs doctor
 skills/
 ├─ narae-gyomu-work-portal/   # 공통 진입·지역·인증서와 업무 분기
 ├─ narae-gyomu-neis/         # 나이스 웹 업무
+├─ narae-gyomu-edmgr/        # 교데통 자료취합과 데이터 검색
 ├─ narae-gyomu-edufine/      # 에듀파인 웹 업무 → WXS 연결
 └─ wxs-cli/                 # 열린 WXS 에디터 전용 로컬 어댑터
 compat/                     # 구 스킬 이름의 호환 안내
