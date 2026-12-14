@@ -17,6 +17,16 @@
       └─ 표준 기안 양식 입력 · 요청된 임시저장
 ```
 
+## K-에듀파인 업무 길잡이
+
+[교직원용 안내서 20개 주제](skills/narae-gyomu-edufine/references/field-guide.md)와 [화면별 확인 기록](skills/narae-gyomu-edufine/references/screen-checks.md)에서 메뉴 경로와 조회 조건, 결과를 확인하는 법을 찾을 수 있습니다. 문서와 결재, 메모·인계인수, 자료집계 이관, 지식관리, 예산·검수, 품의 정정부터 재기안까지 다룹니다. 메뉴 확인과 실제 처리 검증을 구분했습니다.
+
+저장소 최상위에서 아래 명령을 실행하면 인터넷 연결 없이 검색하고 인쇄할 수 있는 HTML이 만들어집니다. Python 표준 라이브러리만 사용합니다. 브라우저의 전체 인쇄에서 A4와 배경 그래픽을 선택하면 목차와 주제별 페이지를 PDF로 저장할 수 있습니다.
+
+```powershell
+python -X utf8 skills/narae-gyomu-edufine/scripts/build_guide.py "K-에듀파인 업무 길잡이.html"
+```
+
 ## 현재 지원 범위
 
 | 영역 | 현재 구현 | 검증 상태 |

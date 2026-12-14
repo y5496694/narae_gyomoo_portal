@@ -14,6 +14,8 @@ description: "나래교무 업무포털 공통 진입과 업무 분기. 충북 �
 | 로그인·교육청 변경·시스템 진입 | [공통 로그인](references/login.md), 로그인 필요 시 [로컬 인증서](references/local-certificate.md) | 요청한 시스템의 실제 화면 확인 |
 | 나이스 연가/조퇴 초안·결재경로 | [나이스 스킬](../narae-gyomu-neis/SKILL.md) | 입력·결재경로 대조, 최종 미상신 |
 | 에듀파인 문서등록대장 검색·기안자별 목록 | [에듀파인 스킬](../narae-gyomu-edufine/SKILL.md) | 검색 범위·기안자·페이지·문서정보 대조 |
+| K-에듀파인 사용법·메뉴 위치, 메모·인계인수·공문게시판·단위과제·지식관리, 자료집계·교데통 전환 | [교직원용 길잡이](../narae-gyomu-edufine/references/field-guide.md) · [화면 확인 범위](../narae-gyomu-edufine/references/screen-checks.md) | 업무 구분과 경로, 조회 조건, 처리 단계 및 자료 이관 여부 확인 |
+| 사업관리카드·부서 예산과 집행·검사검수·상품권 조회 | [에듀파인 스킬](../narae-gyomu-edufine/SKILL.md) | 회계연도·담당 범위·금액 열과 조회 상태 대조. 수령·검수 처리는 별도 |
 | 학교회계 기존 품의 조회·담당 예산 확인·신규 품의 저장 | [학교회계 사업담당](../narae-gyomu-edufine/references/school-accounting.md) | 회계연도·예산 항목·요구액 대조, 요청된 신규 저장은 서버 재조회 |
 | 에듀파인 공문/양식 열기 → 본문 조회·초안 작성 | [에듀파인 스킬](../narae-gyomu-edufine/SKILL.md) → [WXS 스킬](../wxs-cli/SKILL.md) | 대상 창·문서 대조, 요청된 조회/초안/임시저장 결과 확인 |
 

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>K-에듀파인 업무 길잡이 | 나래교무 업무포털</title>
+<style>
+:root{--ink:#182e42;--teal:#006f68;--soft:#edf7f4;--line:#d7e2e5;--slate:#506575;--paper:#fff}
+*{box-sizing:border-box}body{background:#eef3f4;color:var(--ink);margin:0;font:16px/1.68 "Malgun Gothic","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.022em}button,input{font:inherit;color:inherit}a{color:inherit;text-decoration:none}a:hover{text-decoration:underline}button{cursor:pointer}main{max-width:974px;margin:32px auto;padding:0 20px}.sheet{background:white;margin:24px auto;border:1px solid var(--line);border-radius:16px;padding:46px 60px 25px;scroll-margin-top:100px;box-shadow:0 2px 6px #16375206}
+h1,h2,h3,p,ol,pre{margin:0}h1{font-size:41px;line-height:1.35;letter-spacing:-.06em}h2{font-size:31px;letter-spacing:-.048em;line-height:1.38;margin:16px 0 12px}h3{font-size:19px;margin:25px 0 10px;line-height:1.43}p{margin:10px 0}p,li,td{color:#253e51}strong{color:var(--ink)}.eyebrow,.brand,footer{display:flex;justify-content:space-between;align-items:center}.eyebrow,.brand{font-size:14px;color:var(--teal);font-weight:700;letter-spacing:.02em;border-bottom:2px solid var(--teal);padding-bottom:10px}.eyebrow span,.brand span{font-variant-numeric:tabular-nums}.route{color:#075852;background:var(--soft);padding:11px 17px;font-weight:700;font-size:15px;border-radius:6px}.route+p{margin-top:16px}ol{list-style:none;counter-reset:step;padding:0}li{position:relative;padding:0 0 0 34px;margin:11px 0;counter-increment:step}li:before{content:counter(step);position:absolute;top:2px;left:0;width:23px;line-height:23px;background:var(--teal);color:#fff;border-radius:6px;text-align:center;font:700 14px/23px Arial}li strong{margin-right:4px}table{width:100%;border-collapse:collapse;font-size:15.5px;line-height:1.55}td,th{text-align:left;vertical-align:top;border-bottom:1px solid var(--line);padding:10px 12px}thead th{background:var(--ink);color:#fff}tbody th{background:#f3f7f8}tr>:first-child{width:24%}tr>:nth-child(2):not(:last-child){width:28%}pre{font:inherit;background:#f3f7f8;border:1px solid #d9e5ea;padding:16px 20px;white-space:pre-wrap;border-radius:8px}aside{border-left:4px solid #d99a37;background:#fff7e9;color:#503919;padding:14px 17px;margin-top:25px;font-size:15px}aside b{color:#85540d;margin-right:12px}footer{margin-top:32px;border-top:1px solid var(--line);color:var(--slate);font-size:13px;padding-top:12px}
+.hero{padding:27px 0 22px}.hero p{font-size:17px;color:var(--slate);margin:11px 0 0}.brand b{display:flex;align-items:center;gap:11px}.brand b:before{display:inline-block;content:"";width:16px;height:16px;background:linear-gradient(135deg,#00887d 46%,transparent 46%,transparent 56%,#183d51 56%);border-radius:4px}.brand span{font-weight:400;color:var(--slate);font-size:13px}.toc{display:grid;grid-template-columns:1fr 1fr;column-gap:30px}.toc a{display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:13px 1px;line-height:1.55}.toc a:hover{background:var(--soft)}.toc span{min-width:60px;font-size:12px;font-weight:700;color:var(--teal)}.toc b{font-size:15px}.toc em{font-size:13px;font-style:normal;font-weight:bold;color:#566f85;margin-left:auto;font-variant-numeric:tabular-nums}
+.tools{position:sticky;top:0;z-index:10;background:#173449;color:#fff}.bar{max-width:972px;margin:auto;display:flex;align-items:center;gap:16px;padding:14px 20px}.bar a{font-weight:700}.bar input{flex:1;min-width:0;background:white;color:var(--ink);border-radius:7px;border:none;padding:7px 12px}.bar button{border:1px solid #bed6dc;color:white;background:transparent;padding:6px 15px;border-radius:7px}.bar output{font-size:14px;font-variant-numeric:tabular-nums}.filters{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 16px}.filters button{border:1px solid #b9ccd0;border-radius:40px;padding:5px 15px;background:white;font-size:14px}.filters button[aria-pressed=true]{background:#006f68;border-color:#006f68;color:#fff}.note{font-size:14px;color:var(--slate);margin:24px 0 8px}.note b{color:var(--ink)}[hidden]{display:none!important}
+@media screen and (max-width:815px){.toc{grid-template-columns:1fr}.bar{gap:9px;padding:10px;font-size:14px}.bar button{padding:6px 9px}.bar output{font-size:12px}.sheet{padding:24px 19px 15px;margin:12px auto;border-radius:9px}main{margin:10px auto;padding:0 9px}h1{font-size:28px}h2{font-size:24px}.hero p{font-size:15px}td,th{padding:8px 5px}table{font-size:13px}body{font-size:15px}tr>:first-child{width:23%}.route{font-size:14px}.brand span{font-size:11px}.filters button{padding:4px 11px}.toc a{padding:9px 0}.toc b{font-size:14px}.bar input{width:105px}.brand{font-size:13px}footer{font-size:11px}}
+@page{size:A4;margin:0}
+@media print{
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{background:white;font-size:11.6pt;line-height:1.65}main{margin:0;padding:0;max-width:none}.tools,.filters,#none{display:none!important}main .sheet,main .sheet[hidden]{display:flex!important;flex-direction:column;justify-content:space-between;width:210mm;height:296.8mm;margin:0;padding:16mm 17mm 12mm;box-shadow:none;border:none;border-radius:0;break-after:page}.sheet:last-child{break-after:auto}.toc a[hidden]{display:flex!important}footer{margin-top:6mm;font-size:9pt}.eyebrow{font-size:10pt}h2{font-size:22pt;margin:12pt 0 8pt}h3{font-size:14pt;margin:15pt 0 6pt}.route{font-size:10.8pt;padding:7pt 10pt}table{font-size:11pt;line-height:1.55}td,th{padding:6pt 8pt}aside{font-size:10.7pt;margin-top:14pt;padding:9pt 11pt}li{margin:7pt 0}pre{font-size:10.8pt;padding:10pt 14pt}.toc{column-gap:6mm}.toc a{gap:6px;padding:12px 0}.toc b{font-size:10.5pt}.toc span{font-size:9pt;min-width:52px}.note{font-size:10.5pt}h1{font-size:30pt}.hero{padding:9mm 0 4mm}.hero p{font-size:12pt}.toc em{font-size:10pt}.brand{font-size:11pt}
+}
+</style>
+<body>
+<div class="tools"><div class="bar"><a href="#home">목차</a><input type="search" id="q" placeholder="화면명 또는 업무 검색" aria-label="길잡이 검색"><output id="count" aria-live="polite"></output><button id="print">전체 인쇄</button></div></div>
+<main>
+<section id="home" class="sheet"><div class="inside">
+<div class="brand"><b>나래교무 업무포털</b><span>충북 · @@DATE@@</span></div>
+<div class="hero"><h1>K-에듀파인 업무 길잡이</h1><p>교직원이 자주 찾는 조회 화면과 지출품의 절차를 업무별로 모았습니다.</p></div>
+<div class="filters" role="group" aria-label="분야 선택"><button data-area="all" aria-pressed="true">전체</button><button data-area="doc">문서관리</button><button data-area="work">업무관리</button><button data-area="knowledge">지식관리</button><button data-area="money">학교회계</button><button data-area="req">지출품의</button><button data-area="help">도움말</button></div>
+<nav class="toc" aria-label="목차">@@INDEX@@</nav>
+<p id="none" hidden>일치하는 항목이 없습니다. 전체를 선택하거나 검색어를 줄여 보세요.</p>
+<div class="note"><b>찾는 방법</b>　목차 제목을 누르면 해당 쪽으로 이동합니다. 문서관리 경로는 상단에서 업무관리를 선택한 뒤 따라가세요. 화면과 버튼은 소속·업무 권한에 따라 달라질 수 있습니다.</div>
+<aside><b>사용 범위</b>실제 조회 화면과 기존 처리 기록을 바탕으로 작성했습니다. 예시 속 수치와 문안은 연습용입니다. 학교별 결재선과 의무 증빙은 해당 학교에서 확인하세요.</aside>
+</div><footer><span>교직원용　 /　@@N@@개 주제</span><span>01</span></footer></section>
+@@SECTIONS@@
+</main>
+<script>
+const q=document.querySelector('#q'), links=[...document.querySelectorAll('.toc a')], buttons=[...document.querySelectorAll('.filters button')];
+const clean=s=>s.normalize('NFC').replace(/\s+/g,'').toLowerCase();
+let area='all';
+function filter(){
+ const words=q.value.trim().split(/\s+/).map(clean); let hits=0;
+ for(const a of links){
+   const el=document.getElementById(a.hash.slice(1));
+   const show=(area==='all'||area===a.dataset.area)&&words.every(w=>clean(el.textContent).includes(w));
+   a.hidden=el.hidden=!show;hits+=Number(show);
+ }
+ for(const b of buttons)b.setAttribute('aria-pressed',String(b.dataset.area===area));
+ document.querySelector('#count').textContent=hits+' / '+links.length;
+ document.querySelector('#none').hidden=hits>0;
+}
+buttons.forEach(b=>b.onclick=()=>{area=b.dataset.area;if(area==='all')q.value='';filter()});
+q.addEventListener('input',()=>{filter();if(window.scrollY>120)window.scrollTo(0,0)});
+q.addEventListener('keydown',e=>{if(e.key==='Enter'){const first=links.find(a=>!a.hidden);if(first)first.click()}});
+document.querySelector('#print').onclick=()=>window.print();
+filter();
+</script>
+</body></html>
