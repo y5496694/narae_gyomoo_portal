@@ -30,6 +30,14 @@ def parser():
     close_blank.add_argument("--expected-fingerprint")
     close_blank.add_argument("--apply", action="store_true")
     close_blank.add_argument("--out", type=Path)
+    rq = commands.add_parser("close-requisition", help="Preview or request closing one unchanged internal requisition draft, without accepting prompts")
+    rq.add_argument("--hwnd", type=lambda value: int(value, 0), required=True)
+    rq.add_argument("--expected-title", required=True)
+    rq.add_argument("--expected-body", type=Path, required=True)
+    rq.add_argument("--attachment", action="append", required=True)
+    rq.add_argument("--expected-fingerprint")
+    rq.add_argument("--apply", action="store_true")
+    rq.add_argument("--out", type=Path)
     failure = commands.add_parser("final-failure-ack", help="Dismiss the exact failed-processing notice without unlocking or retrying its attempt")
     failure.add_argument("--receipt", type=Path, required=True)
     failure.add_argument("--expected-message", required=True)
@@ -277,27 +285,32 @@ def run(args):
             from wxs_final import confirm
             return confirm(args.receipt, args.expected_message, args.confirm_final_action, wxs_runtime, args.expected_fingerprint)
         window = native.select_window(args)
-        if args.command == "close-blank":
+        if args.command in ("close-blank", "close-requisition"):
             import time
             import win32gui
             import wxs_runtime
             from wxs_startup import prepare
             session = wxs_runtime.Session(window)
-            preview = prepare(session, wxs_runtime)
-            if not preview['ready'] or session.frame_errors:
-                raise ValueError('Only an enabled unchanged blank draft with all frames verified can close')
+            if args.command == "close-requisition":
+                from wxs_requisition import preview_close
+                preview = preview_close(session, wxs_runtime, args.expected_title,
+                                        args.expected_body.read_text(encoding="utf-8-sig"), args.attachment)
+            else:
+                preview = prepare(session, wxs_runtime)
+                if not preview['ready'] or session.frame_errors:
+                    raise ValueError('Only an enabled unchanged blank draft with all frames verified can close')
             if not args.apply:
                 return preview
             if not args.expected_fingerprint or args.expected_fingerprint != preview['fingerprint']:
-                raise ValueError('Blank draft changed; no close')
+                raise ValueError('Draft changed; no close')
             session.check_window()
             win32gui.PostMessage(window['hwnd'], 0x0010, 0, 0)
             deadline = time.monotonic() + 5
             while win32gui.IsWindow(window['hwnd']) and time.monotonic() < deadline:
                 time.sleep(.1)
             if win32gui.IsWindow(window['hwnd']):
-                raise ValueError('Blank draft did not close. No prompt accepted; do not force terminate.')
-            return {'closed': True, 'unchanged_blank': True, 'window': window, 'submission': 'not_attempted'}
+                raise ValueError('Draft did not close. No prompt accepted; do not force terminate.')
+            return {'closed': True, 'unchanged_blank': args.command == "close-blank", 'window': window, 'submission': 'not_attempted'}
         if args.command == "draft-startup":
             import time
             import wxs_runtime
@@ -395,7 +408,8 @@ def run(args):
                         raise ValueError("Route confirmation requires the same document and a route-only config")
                     if len(status["approval_rows"]) != 1 and not approval_route_review_matches(status["approval_rows"], config["approval_route"]):
                         raise ValueError("Existing approval route differs; no replacement or confirmation applied")
-                    session.action("approval_route_confirm", {"route": config["approval_route"]}, root)
+                    session.action("approval_route_confirm", {"route": config["approval_route"],
+                                                              "newLine": len(status["approval_rows"]) == 1}, root)
                     session.wait_closed(matches[0])
                     after = session.status()
                     rows = after["approval_rows"]

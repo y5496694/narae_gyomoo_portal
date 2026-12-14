@@ -12,6 +12,7 @@ INTERNAL_CONFIRM = "수신자를 지정하지 않으면 내부결재로 처리�
 COMPLETION_NOTICE = "정상적으로 처리되었습니다.\n결재완료후 결재완료한 문서가 그대로 보이는 경우, 목록 새로고침을 하시기 바랍니다."
 ROUTE_REVIEW = "결재경로를 확인해 주시기 바랍니다."
 PUBLIC_CONFIRM = "잠깐!!  원문공개 문서는 바로 국민에게 공개됩니다. \n결재 전에 주민번호, 휴대전화번호, 민감정보 등이 있는지 한번 더 확인하시기 바랍니다.\n\n계속 진행하시겠습니까?"
+PARTIAL_CONFIRM = "주의! 공개 문서는 국민에게 즉시 공개됩니다.\n결재 전에 주민번호, 휴대전화번호 등 민감정보가 있는지 한번 더 확인하여 주시기 바랍니다.\n\n계속 진행하시겠습니까?"
 
 
 def fingerprint(value):
@@ -100,12 +101,29 @@ def inspect_dialog(receipt_path, native_runtime):
         labels = [b["label"] for b in session.action("final_buttons") if b["label"] in LABELS["submit"] and not b["disabled"]]
         if len(labels) == 1:
             result["document_preview"] = prepare(session, "submit", receipt["expected_title"], labels[0])
-    if message == PUBLIC_CONFIRM:
-        result["processing_public_preview"] = public_notice_preview(receipt_path, native_runtime)
+    if message in (PUBLIC_CONFIRM, PARTIAL_CONFIRM):
+        result["processing_public_preview"] = public_notice_preview(receipt_path, native_runtime, message)
     return result
 
 
-def public_notice_preview(receipt_path, native_runtime):
+def _matches_disclosure(document, fields, message):
+    if message == PUBLIC_CONFIRM:
+        return document.get("disclosure") == "public" and fields.get("othbcLmtt1", {}).get("checked") is True
+    if message != PARTIAL_CONFIRM or document.get("disclosure") != "partial":
+        return False
+    # The warning text alone does not identify the actual disclosure selection.
+    expected = {"othbcLmtt1": False, "othbcLmtt2": True, "othbcLmtt3": False,
+                "enfcmtRules": False, "sanctn": True}
+    if any(fields.get(key, {}).get("checked") is not value for key, value in expected.items()):
+        return False
+    if fields["othbcLmtt2"].get("value") != "pubtype_partial":
+        return False
+    reasons = [fields.get(f"othbcAt{i}", {}).get("checked") for i in range(1, 9)]
+    return (all(isinstance(flag, bool) for flag in reasons) and any(reasons)
+            and [i for i, flag in enumerate(reasons, 1) if flag] == document.get("private_reasons"))
+
+
+def public_notice_preview(receipt_path, native_runtime, message=PUBLIC_CONFIRM):
     receipt = json.loads(Path(receipt_path).read_text(encoding="utf-8"))
     if (receipt.get("status") != "verification_required" or receipt.get("operation") != "submit"
             or not receipt.get("processing_attempted") or receipt.get("public_confirmation_attempted")):
@@ -135,12 +153,12 @@ def public_notice_preview(receipt_path, native_runtime):
     preview = {"fingerprint":fingerprint(binding), "binding":binding, "applied":False, "completed":False}
     document, form = preview["binding"]["document"], preview["binding"]["form"]
     fields = {f["id"]: f for f in form["fields"]}
-    if (document.get("disclosure") != "public" or document.get("recipient") != "내부결재"
+    if (len(fields) != len(form["fields"]) or not _matches_disclosure(document, fields, message)
+            or document.get("recipient") != "내부결재"
             or not fields.get("sanctn", {}).get("checked")
-            or not fields.get("othbcLmtt1", {}).get("checked")
             or fields.get("enfcmtRules", {}).get("checked")
             or any(f.get("type") == "password" and f.get("visible") for f in form["fields"])):
-        raise ValueError("Expected the reviewed internal, public submission without notice posting or authentication")
+        raise ValueError("Expected the reviewed internal disclosure settings without notice posting or authentication")
     return preview
 
 
@@ -248,8 +266,8 @@ def confirm(receipt_path, expected_message, authorized, native_runtime, expected
     message, children = native_runtime.alert_details(window)
     if message != expected_message:
         raise ValueError("Site message changed; no confirmation applied")
-    if message == PUBLIC_CONFIRM:
-        preview = public_notice_preview(path, native_runtime)
+    if message in (PUBLIC_CONFIRM, PARTIAL_CONFIRM):
+        preview = public_notice_preview(path, native_runtime, message)
         if expected_fingerprint != preview["fingerprint"]:
             raise ValueError("Review the same public-disclosure processing preview first")
         if sorted(c.get("text", "").replace("&", "").strip() for c in children if c.get("class") == "Button") != ["취소", "확인"]:

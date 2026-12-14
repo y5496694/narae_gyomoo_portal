@@ -1,6 +1,6 @@
 ---
 name: narae-gyomu-edufine
-description: "나래교무 업무포털의 K-에듀파인 업무. 문서등록대장·진행 문서·공람을 조회하고, 학교회계 사업담당의 기존 품의·담당 예산과 잔액을 조회하거나 신규 품의를 작성·저장한다. 열린 공문은 WXS CLI로 처리한다."
+description: "나래교무 업무포털의 K-에듀파인 업무. 문서등록대장·진행 문서·공람과 학교회계 예산을 조회하고 지출품의의 작성·저장, 첨부 정정, 재정기안 반송과 결재 요청을 다룬다. 열린 공문은 WXS CLI로 처리한다."
 ---
 
 # 나래교무 업무포털 — 에듀파인
@@ -12,6 +12,7 @@ description: "나래교무 업무포털의 K-에듀파인 업무. 문서등록�
 | 문서 검색·기안자별 목록·문서정보 확인 | [문서등록대장](references/document-register.md) |
 | 진행 중인 문서·공람대기·공람완료 확인 | [진행 문서와 공람](references/circulation.md) |
 | 학교회계 기존 품의·담당 예산·집행 잔액 조회, 신규 품의 작성 및 저장 | [학교회계 사업담당](references/school-accounting.md) |
+| 추경 대조·학교 장바구니·품의 붙임 검수·결재 경로·재정기안 반송·수정 후 재기안 | [지출품의 대조와 재정기안](references/requisition-handoff.md) |
 | 사용자가 맡긴 재기안 후 중복 회수본 정리 | [회수본 정리와 결과 검증](references/recalled-cleanup.md) |
 | 검색한 공문 열람·열린 표준 양식 작성·임시저장 | [WXS 연결](references/wxs-cli.md) → [WXS 스킬](../wxs-cli/SKILL.md) |
 

@@ -111,8 +111,10 @@ def load_config(path):
             for key in ("name", "id"):
                 if key in person:
                     string(person[key], "approval_route." + key)
-            if person["role"] != ("결재" if index == len(route) - 1 else "검토"):
-                raise ValueError("approval_route must end in 결재 after 검토 participants")
+            if person["role"] not in (("결재",) if index == len(route) - 1 else ("검토", "협조")):
+                raise ValueError("approval_route must end in 결재 after 검토 or 협조 participants")
+            if person["role"] == "협조" and not person.get("id"):
+                raise ValueError("협조 requires an exact candidate ID")
             identity = person.get("id", person["name"])
             if identity in seen:
                 raise ValueError("Duplicate approval participant")

@@ -10,12 +10,13 @@ from unittest.mock import Mock, patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'skills/wxs-cli/scripts'))
 from wxs_final import prepare, apply, confirm, INTERNAL_CONFIRM, processing_preview, process, audit_processing_rejection, acknowledge, COMPLETION_NOTICE, ROUTE_REVIEW, resume_route_review
 from wxs_cli import parser, run
-from wxs_final import acknowledge_failure, PUBLIC_CONFIRM, public_notice_preview, fingerprint, bind_reviewed_processing
+from wxs_final import acknowledge_failure, PUBLIC_CONFIRM, PARTIAL_CONFIRM, public_notice_preview, fingerprint, bind_reviewed_processing, inspect_dialog
 
 
 class FinalTests(unittest.TestCase):
     def test_public_notice_is_bound_to_the_same_reviewed_internal_processing_attempt_once(self):
-        for issue in ('none', 'not_processing', 'changed', 'private', 'external', 'posting', 'password', 'fingerprint', 'buttons'):
+        for issue in ('none', 'not_processing', 'changed', 'private', 'external', 'posting', 'password', 'fingerprint', 'buttons',
+                      'partial', 'partial_conflict', 'partial_reason', 'partial_message', 'partial_post', 'partial_missing'):
             with self.subTest(issue=issue), tempfile.TemporaryDirectory() as tmp:
                 path = Path(tmp)/'receipt.json'
                 binding = {
@@ -23,6 +24,19 @@ class FinalTests(unittest.TestCase):
                     'form':{'fields':[{'id':'sanctn','checked':True}, {'id':'othbcLmtt1','checked':True},
                                       {'id':'enfcmtRules','checked':issue=='posting'}, {'id':'password','type':'password','visible':issue=='password'}]},
                     'window':{'hwnd':40,'title':'문서처리'}, 'origin':'https://fixture.invalid/retrieveDocSanctn.do'}
+                message = PUBLIC_CONFIRM
+                if issue.startswith('partial'):
+                    message = PARTIAL_CONFIRM if issue != 'partial_message' else PUBLIC_CONFIRM
+                    binding['document'].update(disclosure='partial', private_reasons=[6])
+                    fields = binding['form']['fields']
+                    fields[1]['checked'] = issue == 'partial_conflict'
+                    fields[2]['checked'] = issue == 'partial_post'
+                    fields.extend([{'id':'othbcLmtt2','checked':True,'value':'pubtype_partial'},
+                                   {'id':'othbcLmtt3','checked':False}])
+                    fields.extend({'id':f'othbcAt{i}','checked':i == (5 if issue == 'partial_reason' else 6)}
+                                  for i in range(1, 9))
+                    if issue == 'partial_missing':
+                        fields.pop()
                 reviewed = fingerprint(binding)
                 receipt = {'status':'verification_required', 'operation':'submit', 'processing_attempted':issue!='not_processing',
                            'processing_fingerprint':reviewed, 'processing_binding':binding, 'window':{'pid':7}, 'fingerprint':'original'}
@@ -33,15 +47,15 @@ class FinalTests(unittest.TestCase):
                 session = SimpleNamespace(check_window=Mock(), status=lambda:document, frame_errors=[], origin_path=urlsplit(binding['origin']), action=lambda *a,**kw:binding['form'])
                 runtime = SimpleNamespace(Session=lambda w:session, native=SimpleNamespace(documents=lambda w:([(None,SimpleNamespace(url=binding['origin']))],[])),
                     process_windows=lambda pid:[{'title':'웹 페이지 메시지','hwnd':30},binding['window']],
-                    alert_details=lambda w:(PUBLIC_CONFIRM, buttons[:1] if issue=='buttons' else buttons), press_dialog_button=Mock())
-                if issue=='none':
-                    self.assertEqual(public_notice_preview(path, runtime)['fingerprint'], reviewed)
-                    result = confirm(path, PUBLIC_CONFIRM, True, runtime, reviewed)
+                    alert_details=lambda w:(message, buttons[:1] if issue=='buttons' else buttons), press_dialog_button=Mock())
+                if issue in ('none', 'partial'):
+                    self.assertEqual(inspect_dialog(path, runtime)['processing_public_preview']['fingerprint'], reviewed)
+                    result = confirm(path, message, True, runtime, reviewed)
                     self.assertFalse(result['completed']); self.assertTrue(result['public_confirmation_attempted'])
-                    with self.assertRaises(ValueError): confirm(path, PUBLIC_CONFIRM, True, runtime, reviewed)
+                    with self.assertRaises(ValueError): confirm(path, message, True, runtime, reviewed)
                     runtime.press_dialog_button.assert_called_once()
                 else:
-                    with self.assertRaises(ValueError): confirm(path, PUBLIC_CONFIRM, True, runtime, 'wrong' if issue=='fingerprint' else reviewed)
+                    with self.assertRaises(ValueError): confirm(path, message, True, runtime, 'wrong' if issue=='fingerprint' else reviewed)
                     runtime.press_dialog_button.assert_not_called()
 
     def test_legacy_processing_binding_cannot_replace_or_forge_the_recorded_preview(self):

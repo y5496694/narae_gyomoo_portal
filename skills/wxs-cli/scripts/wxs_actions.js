@@ -353,7 +353,8 @@ function wxsAction(action, p) {
         var resolved = [], seen = {};
         for (var ri = 0; ri < p.route.length; ri++) {
             var person = p.route[ri], hits = [];
-            need(person.role === (ri === p.route.length - 1 ? "결재" : "검토"), "Route must end in one approver after reviewers");
+            need(ri === p.route.length - 1 ? person.role === "결재" :
+                (person.role === "검토" || (person.role === "협조" && person.id)), "Expected reviewers or identified cooperators before one approver");
             for (var rf = 0; rf < frames.length; rf++) {
                 var radios = frames[rf].document.getElementsByTagName("input");
                 for (var rr = 0; rr < radios.length; rr++) {
@@ -372,22 +373,54 @@ function wxsAction(action, p) {
         }
         var confirmedRoute = [];
         for (var cr = 0; cr < resolved.length; cr++) confirmedRoute.push({name: p.route[cr].name, id: resolved[cr].id, role: p.route[cr].role});
-        return wxsAction("approval_route_confirm", {route: confirmedRoute});
+        return wxsAction("approval_route_confirm", {route: confirmedRoute, newLine: true});
     }
     if (action === "approval_route_confirm") {
         need(typeof rInfo === "object" && rInfo.appType === "sancgian" && typeof PrtcpList !== "undefined" && typeof fncVerify === "function", "Expected a draft approval selector");
         need(p.route && p.route.length > 0 && p.route.length <= 10, "Expected a bounded approval route");
         var selectedRoute = PrtcpList.toArray();
         need(selectedRoute.length === p.route.length + 1, "Selected route length differs; no confirmation applied");
+        var roleChanges = [];
         for (var si = 0; si < p.route.length; si++) {
             need(p.route[si].id && selectedRoute[si + 1].ID === p.route[si].id && selectedRoute[si + 1].name === p.route[si].name, "Selected route identity/order differs; no confirmation applied");
-            need(p.route[si].role === (si === p.route.length - 1 ? "결재" : "검토"), "Route must end in one approver after reviewers");
+            need(si === p.route.length - 1 ? p.route[si].role === "결재" :
+                (p.route[si].role === "검토" || p.route[si].role === "협조"), "Expected reviewers or cooperators before one approver");
             var selectRole = el("draft" + (si + 1)), exactRoles = [];
             need(String(selectRole.parentNode.parentNode.innerText).indexOf(p.route[si].name) >= 0, "Role control does not match participant");
             for (var oi = 0; oi < selectRole.options.length; oi++) if (String(selectRole.options[oi].text) === p.route[si].role) exactRoles.push(String(selectRole.options[oi].value));
             need(exactRoles.length === 1, "Requested role is not a unique observed option");
-            need(String(selectRole.value) === exactRoles[0], "Native role differs from requested role; selector preserved");
+            if (String(selectRole.value) !== exactRoles[0]) {
+                need(p.newLine === true && p.route[si].role === "협조", "Native role differs from requested role; selector preserved");
+                need(!selectRole.disabled && typeof selectRole.focus !== "undefined", "Native cooperation control unavailable");
+                roleChanges.push({index:si + 1, value:exactRoles[0]});
+            }
         }
+        // Validate the entire proposed route before changing any native role.
+        for (var ci = 0; ci < roleChanges.length; ci++) {
+            var change = roleChanges[ci], roleId = "draft" + change.index;
+            var target = p.route[change.index - 1];
+            // The native focus handler selects the participant row used by onchange.
+            el(roleId).focus();
+            var control = el(roleId), row = PrtcpList.toArray()[change.index], available = [];
+            need(row && row.ID === target.id && row.name === target.name && !control.disabled &&
+                 String(control.parentNode.parentNode.innerText).indexOf(target.name) >= 0, "Cooperation target changed after focus");
+            for (var k = 0; k < control.options.length; k++) {
+                var option = control.options[k];
+                if (String(option.text) === "협조" && !option.disabled) available.push(String(option.value));
+            }
+            need(available.length === 1 && available[0] === change.value, "Cooperation option changed after focus");
+            var useChange = typeof control.dispatchEvent !== "undefined" && typeof document.createEvent !== "undefined";
+            need(useChange || typeof control.fireEvent !== "undefined", "No change event available");
+            control.value = change.value;
+            if (useChange) {
+                var changed = document.createEvent("HTMLEvents");
+                changed.initEvent("change", true, false);
+                control.dispatchEvent(changed);
+            } else control.fireEvent("onchange");
+            need(String(el(roleId).value) === change.value, "Cooperation was not selected");
+        }
+        // Re-read every participant and selected role after native change handlers.
+        if (p.newLine) return wxsAction("approval_route_confirm", {route:p.route});
         return later(function() { fncVerify(); });
     }
     if (action === "disclosure_options") {

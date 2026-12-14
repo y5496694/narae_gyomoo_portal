@@ -125,6 +125,65 @@ test('approval route preserves drafter, appends exact people in order and uses n
   assert.equal(f.verified(),0);f.c.flush();assert.equal(f.verified(),1);
   assert.deepEqual(f.participants,[{ID:'drafter'},{ID:'person-0',name:'가상 연구부장',role:'review'},{ID:'person-1',name:'가상 교감',role:'review'},{ID:'person-2',name:'가상 교장',role:'approve'}]);
 });
+test('cooperation requires an identified person and a unique native option with change readback', () => {
+  for (const mode of ['valid','missing','ambiguous','reverted','no-id','disabled','changed-id']) {
+    const f=routeFixture(), add=f.c.fncAdd;
+    f.route[0].role='협조';
+    if(mode==='no-id') delete f.route[0].id;
+    f.c.fncAdd=()=>{
+      add();
+      const sel=f.selects.draft1;
+      if(mode!=='missing' && !sel.fireEvent) {
+        sel.focus=()=>{if(mode==='changed-id') f.participants[1].ID='different';};
+        sel.options.push({text:'협조',value:'cooperate',disabled:mode==='disabled'});
+        if(mode==='ambiguous') sel.options.push({text:'협조',value:'extra'});
+        sel.fireEvent=event=>{
+          assert.equal(event,'onchange');
+          if(mode==='reverted') sel.value='review';
+          f.participants[1].role=sel.value;
+        };
+      }
+    };
+    const apply=()=>f.c.wxsAction('approval_route',{route:f.route});
+    if(mode==='valid') {
+      apply(); f.c.flush(); assert.equal(f.verified(),1);
+      assert.equal(f.participants[1].role,'cooperate');
+    } else {
+      assert.throws(apply);f.c.flush();assert.equal(f.verified(),0);
+      if(mode==='no-id') assert.equal(f.participants.length,1);
+    }
+  }
+});
+test('two cooperators require row focus and full readback before confirmation', () => {
+  for (const mode of ['valid','revert-first','last-mismatch','existing']) {
+    const f=routeFixture(), add=f.c.fncAdd, focused=[];
+    f.route[0].role=f.route[1].role='협조';
+    f.c.document.createEvent=()=>({initEvent(type){this.type=type;}});
+    f.c.fncAdd=()=>{
+      add();
+      const index=f.participants.length-1, sel=f.selects['draft'+index];
+      if(index===3 && mode==='last-mismatch') f.participants[3].name='다른 사람';
+      sel.options.push({text:'협조',value:'cooperate'});
+      sel.focus=()=>focused.push(index);
+      sel.dispatchEvent=event=>{
+        assert.equal(event.type,'change');
+        assert.equal(focused[focused.length-1],index);
+        f.participants[index].role=sel.value;
+        if(index===2 && mode==='revert-first') f.selects.draft1.value='review';
+      };
+    };
+    f.radios.forEach(r=>{r.click();f.c.fncAdd();});
+    const apply=()=>f.c.wxsAction('approval_route_confirm',{route:f.route,newLine:mode!=='existing'});
+    if(mode==='valid') {
+      apply(); f.c.flush(); assert.equal(f.verified(),1);
+      assert.deepEqual(focused,[1,2]);
+      assert.deepEqual(f.participants.slice(1).map(p=>p.role),['cooperate','cooperate','approve']);
+    } else {
+      assert.throws(apply); f.c.flush(); assert.equal(f.verified(),0);
+      if(mode!=='revert-first') assert.deepEqual(focused,[]);
+    }
+  }
+});
 test('approval route resolves every person before adding and never overwrites existing people', () => {
   for(const issue of ['missing','duplicate','drafter','existing','wrong-role']) {
     const f=routeFixture();
