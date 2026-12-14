@@ -71,7 +71,7 @@ class GuideTests(unittest.TestCase):
 
     def test_iep_is_standalone_with_no_saved_pupil_data(self):
         doc = guide['build'](iep=True)
-        p = self.check_book(doc, 15)
+        p = self.check_book(doc, 20)
         self.assertEqual(p.topics, {'prep', 'plan', 'evaluate', 'transfer', 'review'})
         self.assertEqual(doc.count('type="checkbox"'), 12)
         for source in ('prize.cbe.go.kr', 'www.goe.go.kr', 'www.law.go.kr'):
@@ -84,6 +84,36 @@ class GuideTests(unittest.TestCase):
         for term in ('전입생개별화교육추가조회및승인', '마감이후수정이력조회', '전송현황', '수강학생편성'):
             self.assertIn(term, doc)
         self.assertNotIn('<a ', guide['inline']('[link](https://www.goe.go.kr.invalid/a)'))
+
+    def test_iep_editor_routes_and_closure_controls(self):
+        doc = guide['build'](iep=True)
+        parts = doc.split('<article ')[1:]
+        def page(heading):
+            matches = [part for part in parts if '<h2>'+heading+'</h2>' in part]
+            self.assertEqual(len(matches), 1, heading)
+            return matches[0]
+        cases = {
+            '입력 화면으로 들어가는 길': ('결재문서 기준관리', '계획/평가조회', 'class="routes"'),
+            '학기별 계획 입력과 마감': ('현행수준', '학기목표', '마감여부', '완결자료수정'),
+            '월별 계획 입력과 월 마감': ('행추가', '교육목표', '교육내용', '교육방법', '평가계획', '월 마감취소'),
+            '월별 평가 입력과 월마감': ('평가계획', '읽기 전용', '다섯 번째', '월마감', '편집 가능한 칸'),
+            '학기별 평가 입력과 마감': ('현행수준', '학기목표', '읽기 전용', '완결자료수정'),
+            '교과담당 마감과 담임 승인요청': ('마감 여부 전체', '교과마감여부', '미마감 상세', '승인요청'),
+        }
+        for title, labels in cases.items():
+            section = page(title)
+            for label in labels:
+                self.assertIn(label, section)
+        self.assertNotIn('학생 선택 뒤의 버튼 순서', doc)
+
+    def test_iep_technical_notes_are_reachable(self):
+        neis = ROOT/'skills'/'narae-gyomu-neis'
+        for skill in (neis, neis.parent/'narae-gyomu-work-portal'):
+            self.assertIn('iep-controls.md', (skill/'SKILL.md').read_text('utf8'))
+        notes = (neis/'references'/'iep-controls.md').read_text('utf8')
+        for term in ('접근성 이름', '평가계획', '마감이후 수정 사유', '조회 결과의 첫 학생',
+                     '월 마감취소', '마감관리(교과담당)', '마감관리(담임)'):
+            self.assertIn(term, notes)
 
     def test_invalid_tables_fail_and_raw_html_is_escaped(self):
         with self.assertRaises(ValueError):

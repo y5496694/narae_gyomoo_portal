@@ -4,7 +4,8 @@
 
 - 충북 에듀파인 상단 문서관리에서 공람완료 메뉴를 열고 조회했다. 목록과 실제 공람 처리 버튼의 구분은 [호환 안내](../skills/narae-gyomu-edufine/references/circulation-menu.md)에 정리했다. 일반 공람 버튼·발송·삭제 차단은 별도의 합성 화면으로 시험한다.
 - 교데통에 직접 들어가 제출자료 상세조건, 요청자료, 기관제출자료, 서식목록, 통합검색, 카드목록, 분석 시작 화면, 결재선 관리와 이용가이드를 확인했다. [조사 기록](../skills/narae-gyomu-edmgr/references/research.md)에서 이전 실기와 구분한다. 기관 공동 접수·제출은 실행하지 않았다.
-- 나이스의 [화면별 확인 내역](../skills/narae-gyomu-neis/references/screen-checks.md)에 복무·인사·연계결재와 특수교육을 기록했다. [개별화교육계획 실무](../skills/narae-gyomu-neis/references/iep.md)는 충북 화면과 운영계획, 타 시도 참고자료, 가상 수업 예시를 구분한다. 학생별 자료를 선택하거나 입력·정정·마감·전송하지 않았다.
+- 나이스의 [화면별 확인 내역](../skills/narae-gyomu-neis/references/screen-checks.md)에 복무·인사·연계결재와 특수교육을 기록했다. [개별화교육계획 실무](../skills/narae-gyomu-neis/references/iep.md)는 충북 화면과 운영계획, 타 시도 참고자료, 가상 수업 예시를 구분한다.
+- 후속 확인에서 결재문서 기준관리 본문 상단의 학기·월별 계획과 평가, 교과담당·담임 마감관리 여섯 화면을 직접 열었다. 조회 후 자동 선택된 행에서 편집 가능 여부, 월별 평가의 접근성 이름 중복, 마감 이후 수정 사유와 취소 버튼 상태를 대조했다. [입력·마감 화면 판별](../skills/narae-gyomu-neis/references/iep-controls.md)에 재현 조건을 남겼다. 학생별 본문·식별정보를 옮기거나 입력·저장·마감·결재·전송하지 않았다.
 
 ## 기존 확인 기록
 

@@ -15,7 +15,7 @@ description: "나래교무 업무포털 공통 진입과 업무 분기. 충북 �
 | 본인 NEIS 개인번호 조회·요청된 명부 입력 | [나이스 개인번호](../narae-gyomu-neis/references/personal-number.md) | 본인 성명·소속 대조, 원문 조회와 요청된 대상 셀 저장값 재확인 |
 | 교데통 제출·요청자료, 기관접수대기·내담당, 카드와 데이터 찾기 | [교데통 스킬](../narae-gyomu-edmgr/SKILL.md) · [현장 안내](../narae-gyomu-edmgr/references/field-guide.md) | 요청번호와 제출번호, 기관·기한·방법·진행상태 확인. 목록 확인 중 공동 접수 금지 |
 | 나이스 복무·증명서·연수·외부활동·연계결재, 특수교육 계획·평가와 통계 | [나이스 스킬](../narae-gyomu-neis/SKILL.md) · [업무 길잡이](../narae-gyomu-neis/references/field-guide.md) | 역할·조회 기간·상태를 대조하고 메뉴 위치와 실제 조회 결과를 구분 |
-| 특수학급 개별화교육계획(IEP) 작성·평가·마감 후 정정·전입·전송 | [특수교사 실무편](../narae-gyomu-neis/references/iep.md) | 학기와 담당 역할·영역·평가 근거, 수정 이력과 전송 단계 확인 |
+| 특수학급 개별화교육계획(IEP) 학기·월별 입력과 평가, 마감·정정·전입·전송 | [특수교사 실무편](../narae-gyomu-neis/references/iep.md) · [입력·마감 화면 판별](../narae-gyomu-neis/references/iep-controls.md) | 작성 링크 네 곳과 역할별 마감관리 두 곳을 구별하고, 입력란·해당 월·교과마감여부·미마감 상세와 승인 상태 확인 |
 | 나이스 연가/조퇴 초안·결재경로 | [나이스 스킬](../narae-gyomu-neis/SKILL.md) | 입력·결재경로 대조, 최종 미상신 |
 | 에듀파인 문서등록대장 검색·기안자별 목록 | [에듀파인 스킬](../narae-gyomu-edufine/SKILL.md) | 검색 범위·기안자·페이지·문서정보 대조 |
 | K-에듀파인 사용법·메뉴 위치, 메모·인계인수·공문게시판·단위과제·지식관리, 자료집계·교데통 전환 | [교직원용 길잡이](../narae-gyomu-edufine/references/field-guide.md) · [화면 확인 범위](../narae-gyomu-edufine/references/screen-checks.md) | 업무 구분과 경로, 조회 조건, 처리 단계 및 자료 이관 여부 확인 |

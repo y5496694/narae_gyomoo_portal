@@ -37,7 +37,8 @@ def content(lines):
             if not (len(cols) >= 3 and all(len(row) == len(cols[0]) for row in cols)
                     and all(x == '---' for x in cols[1])):
                 raise ValueError('Check table at '+line)
-            out.append('<table><thead><tr>'+''.join('<th scope="col">'+x+'</th>' for x in cols[0])+'</tr></thead><tbody>')
+            table = '<table class="routes">' if cols[0][0] == '본문 상단에서 선택' else '<table>'
+            out.append(table+'<thead><tr>'+''.join('<th scope="col">'+x+'</th>' for x in cols[0])+'</tr></thead><tbody>')
             for row in cols[2:]:
                 out.append('<tr><th scope="row">'+row[0]+'</th>'+''.join('<td>'+x+'</td>' for x in row[1:])+'</tr>')
             out.append('</tbody></table>')
@@ -63,7 +64,7 @@ def build(supplement=False, iep=False):
     if iep:
         sources = [ROOT.parent / 'narae-gyomu-neis' / 'references' / 'iep.md']
         book = '나이스 개별화교육계획 실무'
-        summary = '특수학급 교사를 위한 화면별 사용법, 수업과 평가 예시, 학기말 점검표입니다.'
+        summary = '학기별·월별 계획과 평가를 입력하고 교과담당과 담임이 마감을 확인하는 방법을 담았습니다.'
         tip = '처음에는 상단 특수교육에서 개별화교육계획을 선택하세요.'
     elif supplement:
         sources = [ROOT.parent / ('narae-gyomu-'+name) / 'references' / 'field-guide.md'
