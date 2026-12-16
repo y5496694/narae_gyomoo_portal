@@ -412,7 +412,7 @@ def resume_route_review(receipt_path, expected_fingerprint, authorized, native_r
     if any(value != current.get(key) for key, value in old.items() if key not in {"approval_rows", "is_modified", "document_text"}):
         raise ValueError("Document changed outside the approval-route confirmation")
     if old["document_text"] != current["document_text"]:
-        from wxs_document import normalize_export_text
+        from wxs_config import normalize_export_text
         drafter = session.action("route_review_drafter")
         before_text, after_text = normalize_export_text(old["document_text"]), normalize_export_text(current["document_text"])
         marker = "\n" + drafter + "\n"

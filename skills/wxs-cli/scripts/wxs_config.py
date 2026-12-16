@@ -164,6 +164,11 @@ def plan(config):
             "save_name": config.get("save_name"), "submission": "unsupported"}
 
 
+def normalize_export_text(value):
+    """Normalize line endings while preserving leading and trailing signature lines."""
+    return str(value).replace("\r\n", "\n").replace("\r", "\n")
+
+
 def normalize_text(value):
     return value.replace("\r\n", "\n").replace("\r", "\n").strip()
 

@@ -4,7 +4,7 @@ import hashlib
 from pathlib import Path
 import re
 
-from wxs_config import verify_attachment
+from wxs_config import normalize_export_text, verify_attachment
 import wxs_native as native
 
 
@@ -58,10 +58,6 @@ def export_document(session, expected_title, output, restore_readonly_from=None)
     return {"exported": True, "verified": True, "path": str(output), "size": len(data),
             "sha256": hashlib.sha256(data).hexdigest(), "title": expected_title,
             "source": "selected WXS editor1 HwpCtrl GetTextFile(HWP)", "window": session.window}
-
-
-def normalize_export_text(value):
-    return str(value).replace("\r\n", "\n").replace("\r", "\n")
 
 
 def replacement_preview(session, expected_title, source, expected_text_file):
