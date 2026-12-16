@@ -61,6 +61,8 @@ python $wxsCli attachments --hwnd 123456
 
 공개 내부결재의 원문공개 주의 확인창은 `final-dialog.processing_public_preview`로 같은 처리 미리보기와 현재 문서·선택값을 대조한다. 본문·첨부와 공개 설정을 검토한 뒤 그 지문과 실제 원문으로 `final-confirm`을 한 번 이어 처리한다. 다른 공개 모드·외부 수신·공문게시·인증창은 이 경로에서 처리하지 않는다.
 
+외부 수신 한 곳에 대한 상신과 결재 후 자동발송을 명시적으로 요청받았고 부분공개 6호와 붙임 전체 비공개를 검토한 경우, [외부 수신 확인 절차](../../docs/final-actions.md)에 따라 같은 처리 기록의 `final-dialog`와 `final-confirm`에 `--external-partial-review 검토파일`을 지정한다. `processing_external_preview`의 수신처·결재선·본문·붙임을 대조하고 실제 안내 전문과 검토한 지문으로 한 번만 확인한다. 상신 후 문서진행에서 결재경로와 공개구분을 확인하고 원문 및 붙임 해시를 대조한다.
+
 회수 후 결재경로 확인 안내는 `final-dialog`가 실제 사전검사 거절을 입증한 경우에만 같은 receipt의 `final-confirm`으로 닫는다. 기존 결재선을 정확히 확인한 뒤 `final-resume`의 새 지문으로 같은 시도를 한 번 재개한다. 원래 잠금을 지우거나 결과 불명 상신을 다시 실행하지 않는다. [상신·결재 절차](../../docs/final-actions.md)의 조건을 따른다.
 
 ## 검증과 한계

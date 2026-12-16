@@ -83,7 +83,7 @@ def apply(session, plan, expected_fingerprint, receipt_path, authorized):
     return receipt
 
 
-def inspect_dialog(receipt_path, native_runtime):
+def inspect_dialog(receipt_path, native_runtime, *, external_partial_review=None):
     receipt = json.loads(Path(receipt_path).read_text(encoding="utf-8"))
     if receipt.get("status") != "verification_required":
         raise ValueError("Only the attempted final action's receipt may inspect its confirmation")
@@ -94,6 +94,12 @@ def inspect_dialog(receipt_path, native_runtime):
     message = native_runtime.alert_details(candidates[0])[0] if candidates else None
     result = {"present": bool(candidates), "message": message, "completed": False,
               "verification_required": True, "untrusted": True}
+    if external_partial_review is not None:
+        if not candidates:
+            raise ValueError("The external processing notice is not present")
+        result["processing_external_preview"] = external_notice_preview(
+            receipt_path, native_runtime, message, external_partial_review, candidates[0]["hwnd"])
+        return result
     if message == ROUTE_REVIEW and receipt["operation"] == "submit":
         result["route_review"] = native_runtime.Session(receipt["window"]).action("route_review_status")
     if message == INTERNAL_CONFIRM and receipt["operation"] == "submit":
@@ -123,7 +129,7 @@ def _matches_disclosure(document, fields, message):
             and [i for i, flag in enumerate(reasons, 1) if flag] == document.get("private_reasons"))
 
 
-def public_notice_preview(receipt_path, native_runtime, message=PUBLIC_CONFIRM):
+def _processing_notice_base(receipt_path, native_runtime):
     receipt = json.loads(Path(receipt_path).read_text(encoding="utf-8"))
     if (receipt.get("status") != "verification_required" or receipt.get("operation") != "submit"
             or not receipt.get("processing_attempted") or receipt.get("public_confirmation_attempted")):
@@ -151,6 +157,63 @@ def public_notice_preview(receipt_path, native_runtime, message=PUBLIC_CONFIRM):
         raise ValueError("Processing options changed before the public-disclosure notice")
     binding = dict(old, form=form)
     preview = {"fingerprint":fingerprint(binding), "binding":binding, "applied":False, "completed":False}
+    return receipt, session, preview
+
+
+def external_notice_preview(receipt_path, native_runtime, message, review_path, notice_hwnd):
+    """An explicitly reviewed, auto-dispatched external draft with private files."""
+    from urllib.parse import urlsplit
+    if message != PARTIAL_CONFIRM:
+        raise ValueError("Exact partial-disclosure notice required")
+    review = json.loads(Path(review_path).read_text(encoding="utf-8-sig"))
+    receipt, session, preview = _processing_notice_base(receipt_path, native_runtime)
+    binding = preview["binding"]
+    doc, form = binding["document"], binding["form"]
+    origin = urlsplit(binding["origin"])
+    if (receipt.get("processing_gate_version") != 2 or receipt.get("internal_confirmation_attempted")
+            or receipt.get("processing_rejected_before_click") is not False
+            or not receipt.get("fingerprint") or binding.get("original_attempt") != receipt["fingerprint"]
+            or origin.scheme != "https" or not origin.path.endswith("/retrieveDocSanctn.do")
+            or receipt.get("expected_title") != doc.get("title") or doc.get("app_type") != "sancgian"
+            or doc.get("hwp_title") != doc.get("title") or doc.get("edit_mode") != 2
+            or doc.get("private") is not False or doc.get("auto_send") is not True):
+        raise ValueError("Expected the reviewed external submission with automatic dispatch")
+    keys = ("title", "body", "task_card", "recipient", "approval_rows")
+    if (not isinstance(review, dict) or set(review) != {*keys, "attachments"}
+            or any(not doc.get(k) or review.get(k) != doc[k] for k in keys)
+            or not isinstance(doc["approval_rows"], list) or len(doc["approval_rows"]) < 2
+            or doc["recipient"].strip() in ("", "내부결재")
+            or any(c in doc["recipient"] for c in (",", ";", "\r", "\n"))):
+        raise ValueError("Title, body, task, external recipient or approval route differs from review")
+    fields = {f["id"]: f for f in form["fields"]}
+    if (len(fields) != len(form["fields"]) or not _matches_disclosure(doc, fields, message)
+            or doc.get("private_reasons") != [6] or fields["othbcLmtt2"].get("type") != "radio"
+            or fields["othbcLmtt2"].get("name") != "othbcLmtt"
+            or [f["id"] for f in form["fields"] if f.get("name") == "processSe" and f.get("checked")] != ["sanctn"]
+            or any(f.get("type") == "password" and f.get("visible") for f in form["fields"])):
+        raise ValueError("Expected partial disclosure, reason 6 only, without posting or authentication")
+    expected = review["attachments"]
+    names = [row["cells"][1] for row in doc["attachments"]]
+    if (not names or not all(names) or len(names) != len(set(names)) or not isinstance(expected, list)
+            or any(not isinstance(row, dict) or set(row) != {"name", "size"}
+                   or type(row["size"]) is not int or row["size"] <= 0 for row in expected)
+            or names != [row["name"] for row in expected]):
+        raise ValueError("Reviewed private attachment names and sizes required")
+    files = [dict(row, open="not_open") for row in expected]
+    details = session.action("attachment_diagnostics")
+    for key in ("files", "groups"):
+        rows = details.get(key)
+        if (not isinstance(rows, list) or len(rows) != len(files)
+                or any(type(row.get("size")) is not int or any(row.get(k) != v for k, v in item.items())
+                       for row, item in zip(rows, files))):
+            raise ValueError("File or group does not match reviewed nonpublic attachments")
+    checked = dict(binding, mode="external_partial", private_files=files,
+                   notice=message, notice_hwnd=notice_hwnd)
+    return dict(preview, binding=checked, fingerprint=fingerprint(checked))
+
+
+def public_notice_preview(receipt_path, native_runtime, message=PUBLIC_CONFIRM):
+    _, _, preview = _processing_notice_base(receipt_path, native_runtime)
     document, form = preview["binding"]["document"], preview["binding"]["form"]
     fields = {f["id"]: f for f in form["fields"]}
     if (len(fields) != len(form["fields"]) or not _matches_disclosure(document, fields, message)
@@ -251,7 +314,7 @@ def bind_reviewed_processing(receipt_path, preview_path):
     return {"bound":True, "applied":False, "completed":False, "evidence":"Original attempt and locks preserved; no UI action"}
 
 
-def confirm(receipt_path, expected_message, authorized, native_runtime, expected_fingerprint=None):
+def confirm(receipt_path, expected_message, authorized, native_runtime, expected_fingerprint=None, *, external_partial_review=None):
     if authorized is not True or not expected_message.strip():
         raise ValueError("Exact observed message and --confirm-final-action are required")
     path = Path(receipt_path)
@@ -266,8 +329,11 @@ def confirm(receipt_path, expected_message, authorized, native_runtime, expected
     message, children = native_runtime.alert_details(window)
     if message != expected_message:
         raise ValueError("Site message changed; no confirmation applied")
-    if message in (PUBLIC_CONFIRM, PARTIAL_CONFIRM):
-        preview = public_notice_preview(path, native_runtime, message)
+    if external_partial_review is not None or message in (PUBLIC_CONFIRM, PARTIAL_CONFIRM):
+        if external_partial_review is not None:
+            preview = external_notice_preview(path, native_runtime, message, external_partial_review, window["hwnd"])
+        else:
+            preview = public_notice_preview(path, native_runtime, message)
         if expected_fingerprint != preview["fingerprint"]:
             raise ValueError("Review the same public-disclosure processing preview first")
         if sorted(c.get("text", "").replace("&", "").strip() for c in children if c.get("class") == "Button") != ["취소", "확인"]:
@@ -275,6 +341,8 @@ def confirm(receipt_path, expected_message, authorized, native_runtime, expected
         with path.with_suffix(path.suffix + ".public-confirmed").open("x", encoding="utf-8") as stream:
             stream.write(expected_fingerprint)
         receipt["public_confirmation_attempted"] = True
+        if external_partial_review is not None:
+            receipt["external_partial_fingerprint"] = expected_fingerprint
         path.write_text(json.dumps(receipt, ensure_ascii=False, indent=2), encoding="utf-8")
         native_runtime.press_dialog_button(window, children, "확인")
         return dict(receipt, completed=False, evidence="Exact reviewed public-disclosure notice accepted once; verify server status")

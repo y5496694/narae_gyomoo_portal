@@ -58,6 +58,15 @@ python $wxsCli final-confirm --receipt $receipt --expected-message '상신하시
 
 통합 앱에는 `wxs.final.prepare`, `wxs.final.dialog`, `wxs.final.confirm`이 노출된다. prepare의 PC 미리보기 적용 뒤 받은 `receiptId`로 dialog를 읽고, 관찰한 문구와 같은 ID를 confirm의 `receipt_id`로 쓴다. 이 ID는 해당 도구가 만든 기록만 가리키며 임의 파일 경로가 아니다.
 
+### 외부 수신 한 곳, 부분공개 6호, 붙임 전체 비공개
+
+사용자가 상신과 결재 후 자동발송을 명시적으로 요청한 대외 기안에만 사용한다. 본문과 붙임을 먼저 열어 개인정보와 공개 범위를 확인한다. 붙임을 내려받아 검토한 원본과 파일명, 크기, SHA-256을 대조한다. 이 절차에서 CLI가 대조하는 붙임 정보는 이름, 바이트 수, 파일 및 그룹의 비공개 설정이다.
+
+1. 검토해 둔 기안에서 `title`, `body`, `task_card`, `recipient`, `approval_rows`를 그대로 복사하고, `attachments`에 붙임 순서대로 `{"name":"예시.hwp","size":123}` 형식의 객체를 배열로 담는다. 이 여섯 필드만 로컬 UTF-8 JSON에 저장한다. 검토 파일과 처리 기록은 저장소에 올리지 않는다.
+2. 문서처리 후 부분공개 주의 안내가 나타나면 `final-dialog --receipt 기록경로 --external-partial-review 검토파일 --out 새미리보기.json`으로 확인한다. `processing_external_preview.binding`에서 수신처와 결재선, 자동발송, 6호 단독 선택, 공문게시 해제, 붙임 전체 비공개를 확인한다. 안내 문구만 보고 공개 여부를 판단하지 않는다.
+3. 기존 기록과 같은 검토 파일로 `final-confirm --receipt 기록경로 --external-partial-review 검토파일 --expected-message 안내전문 --expected-fingerprint 검토한지문 --confirm-final-action`을 한 번 실행한다. 확인 직전에도 같은 창과 문서, 처리 설정, 붙임 정보를 다시 검사한다. 인증창이나 불일치가 있으면 중지한다. 처리 결과가 불분명하면 상신을 반복하지 않는다.
+4. 정상 처리 안내를 `final-ack`로 닫고 문서진행에서 제목, 기안자, 수신처, 현재 검토자, 결재경로, 공개구분과 붙임의 비공개 여부를 대조한다. 읽기 전용 원문에서 본문과 붙임 해시를 재확인한다. 자동발송 설정과 실제 발송 완료를 구분한다.
+
 ## 검증 구분
 
 로컬 합성 화면과 모의 WXS에서 실행·미허가 거부·문서 변경 거부·중복 방지·정확한 확인창 수락을 검사한다. 실제 나이스/WXS 계정으로 상신·결재한 실적과는 별개다. 개발 검증 과정에서 실제 공문이나 복무 신청을 제출하지 않는다.

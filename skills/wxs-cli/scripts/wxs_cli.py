@@ -168,9 +168,13 @@ def parser():
     final.add_argument("--out", type=Path)
     dialog = commands.add_parser("final-dialog", help="Read the attempted final action's actual native message without accepting it")
     dialog.add_argument("--receipt", type=Path, required=True)
+    dialog.add_argument("--external-partial-review", type=Path,
+                        help="Reviewed external draft JSON for partial reason 6, private files and automatic dispatch")
     dialog.add_argument("--out", type=Path)
     confirm = commands.add_parser("final-confirm", help="Accept one exact observed operation-specific native confirmation")
     confirm.add_argument("--receipt", type=Path, required=True)
+    confirm.add_argument("--external-partial-review", type=Path,
+                        help="Reviewed external draft JSON for partial reason 6, private files and automatic dispatch")
     confirm.add_argument("--expected-message", required=True)
     confirm.add_argument("--expected-fingerprint", help="The reviewed final-dialog document preview after the site's draft preparation")
     confirm.add_argument("--confirm-final-action", action="store_true")
@@ -256,7 +260,8 @@ def run(args):
         if args.command == "final-dialog":
             import wxs_runtime
             from wxs_final import inspect_dialog
-            return inspect_dialog(args.receipt, wxs_runtime)
+            return inspect_dialog(args.receipt, wxs_runtime,
+                                  external_partial_review=args.external_partial_review)
         if args.command == "final-failure-ack":
             import wxs_runtime
             from wxs_final import acknowledge_failure
@@ -283,7 +288,8 @@ def run(args):
         if args.command == "final-confirm":
             import wxs_runtime
             from wxs_final import confirm
-            return confirm(args.receipt, args.expected_message, args.confirm_final_action, wxs_runtime, args.expected_fingerprint)
+            return confirm(args.receipt, args.expected_message, args.confirm_final_action, wxs_runtime, args.expected_fingerprint,
+                           external_partial_review=args.external_partial_review)
         window = native.select_window(args)
         if args.command in ("close-blank", "close-requisition"):
             import time
