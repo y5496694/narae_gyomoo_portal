@@ -127,6 +127,8 @@ def parser():
     options.add_argument("--task-card", help="Select this exact candidate in the observed open task dialog, with --apply")
     options.add_argument("--task-query", help="Search task-card names through the observed open task dialog; does not select or confirm")
     options.add_argument("--confirm-route", type=Path, help="Confirm only an already selected route matching this draft config; never add people")
+    options.add_argument("--prepend-cooperators", type=Path, help="Preview adding cooperators to a recalled reviewer/approver route")
+    options.add_argument("--expected-fingerprint", help="The exact reviewed cooperation preview, with --apply")
     options.add_argument("--apply", action="store_true")
     options.add_argument("--out", type=Path)
     notice = commands.add_parser("route-notice", help="Preview or acknowledge one exact informational absence notice without changing the route")
@@ -222,7 +224,12 @@ def run(args):
         raise ValueError("Rejection audit cannot click or be combined with --apply")
     if args.command == "final-process" and args.bind_reviewed and (args.apply or args.audit_rejection):
         raise ValueError("Binding a reviewed preview cannot click or audit")
-    if args.command == "draft-options" and (args.task_card or args.confirm_route or args.apply):
+    if args.command == "draft-options" and (args.prepend_cooperators or args.expected_fingerprint):
+        if (not args.prepend_cooperators or args.section != "approval" or not args.dialog_hwnd
+                or args.close or args.task_card or args.confirm_route or args.task_query is not None
+                or bool(args.expected_fingerprint) != args.apply):
+            raise ValueError("Cooperation requires the observed selector and a reviewed fingerprint only for apply")
+    elif args.command == "draft-options" and (args.task_card or args.confirm_route or args.apply):
         task_apply = args.section == "task" and args.task_card and not args.confirm_route
         route_apply = args.section == "approval" and args.confirm_route and not args.task_card
         if not (task_apply or route_apply) or not args.apply or not args.dialog_hwnd or args.close:
@@ -408,6 +415,60 @@ def run(args):
                         return select_task_once(session, {'window': matches[0], 'root': root},
                                                 args.expected_title, args.task_card, Session)
                     return {"window": matches[0], "options": session.action("task_options", root=root)}
+                if args.prepend_cooperators:
+                    from wxs_final import fingerprint
+                    config = load_config(args.prepend_cooperators)
+                    if (set(config) != {"expected_title", "title", "approval_route", "attachments"}
+                            or config["attachments"] or config["expected_title"] != args.expected_title
+                            or config["title"] != args.expected_title or status["hwp_title"] != args.expected_title):
+                        raise ValueError("Expected a route-only config for the same recalled draft")
+                    route = config["approval_route"]
+                    count = len(route) - 2
+                    rows = status["approval_rows"]
+                    if (count < 1 or not all(person.get("id") for person in route)
+                            or [p["role"] for p in route] != ["협조"] * count + ["검토", "결재"]
+                            or not approval_route_review_matches(rows, route[count:])
+                            or not any("기안" in row and "회수" in row for row in rows)):
+                        raise ValueError("Only add cooperators before the existing reviewer and approver of a recalled draft")
+                    choices = session.action("approval_options", root=root)
+                    people = choices["participants"]
+                    if not people or not people[0]["id"] or people[0]["role"] != "기안":
+                        raise ValueError("Cannot identify current drafter")
+                    for person in route:
+                        if len([c for c in choices["candidates"] if c["id"] == person["id"] and c["name"] == person["name"]]) != 1:
+                            raise ValueError("Select unique observed organization candidates")
+                    expected = {person["id"]: person["name"] for person in route}
+                    ids = [person["id"] for person in people[1:]]
+                    tail = [person["id"] for person in route[count:]]
+                    if (people[0]["id"] in expected or len(ids) != len(set(ids))
+                            or [i for i in ids if i in tail] != tail
+                            or any(expected.get(person["id"]) != person["name"] for person in people[1:])
+                            or (len(ids) == 2 and [v["role"] for v in people[1:]] != ["검토", "결재"])):
+                        raise ValueError("Original route changed or includes an unexpected participant")
+                    binding = {"document": status, "dialog": args.dialog_hwnd, "people": people,
+                               "controls": choices["controls"], "route": route, "buttons": choices["route_buttons"]}
+                    proof = fingerprint(binding)
+                    if not args.apply:
+                        return {"fingerprint": proof, "binding": binding, "applied": False}
+                    if args.expected_fingerprint != proof:
+                        raise ValueError("Review this exact cooperation preview first")
+                    result = session.action("approval_prepend_cooperators",
+                                            {"route": route, "drafter": people[0]["id"], "count": count}, root)
+                    if result != {"ordered": True}:
+                        raise ValueError("Cooperation order not verified")
+                    current = session.action("approval_options", root=root)["participants"]
+                    if (not current or current[0] != people[0] or session.status() != status
+                            or [(p["id"], p["name"]) for p in current[1:]] != [(p["id"], p["name"]) for p in route]):
+                        raise ValueError("Draft or selector changed during cooperation edits")
+                    session.action("approval_route_confirm", {"route": route, "newLine": True}, root)
+                    session.wait_closed(matches[0])
+                    after = session.status()
+                    if not approval_route_matches(after["approval_rows"], route):
+                        raise ValueError("Cooperation route readback mismatch")
+                    if any(status[k] != after[k] for k in ("title", "hwp_title", "body", "task_card", "recipient",
+                                                           "auto_send", "disclosure", "private_reasons", "attachments")):
+                        raise ValueError("Document changed outside the requested route, review before proceeding")
+                    return {"applied": True, "status": after}
                 if args.confirm_route:
                     config = load_config(args.confirm_route)
                     if set(config) - {"expected_title", "title", "approval_route", "attachments"} or config["attachments"] or "approval_route" not in config or config["expected_title"] != args.expected_title or config["title"] != args.expected_title:

@@ -106,6 +106,51 @@ test('recipient requires full exact name and preserves an existing list', () => 
   c.wxsAction('recipient_select',{name:'가상교육청 가상센터'}); c.flush();assert.equal(clicked,1);assert.equal(verified,1);
   assert.throws(()=>c.wxsAction('recipient_select',{name:'가상교육청 가상센터'}),/list changed/);
 });
+test('recalled route adds sequential cooperation without replacing the original reviewer or approver',()=>{
+  for(const fault of ['ok','reversed','missing','noMove','resume','descending','wrongId','processed']){
+    const route=['협조','협조','검토','결재'].map((role,i)=>({id:'staff'+i,name:'예시'+i,role}));
+    const people=[{ID:'author',hoxDisplayString:'기안'},...route.slice(2).map(p=>({ID:p.id,name:p.name}))];
+    const original=people.slice();
+    let current,focus,verified=0,adds=0;
+    if(fault==='reversed') [people[1],people[2]]=[people[2],people[1]];
+    if(fault==='resume') people.push({ID:route[0].id,name:route[0].name});
+    const radios=route.map(p=>({type:'radio',name:'partSelRadio',id:p.id,value:p.name,click(){current=this;}}));
+    if(fault==='missing')radios.pop();
+    if(fault==='wrongId')radios[0].id='other';
+    const selects={};
+    function draw(){
+      for(let i=1;i<people.length;i++){
+        selects['draft'+i]={value:i===people.length-1?'결재':'검토',focus(){focus=i;},
+          parentNode:{parentNode:{innerText:people[i].name}},fireEvent(){people[focus].role=this.value;},
+          options:['검토','협조','결재'].map(text=>({text,value:text}))};
+      }
+    }
+    draw();
+    const c=ctx({rInfo:{appType:'sancgian',docProcessed:fault==='processed'},
+      document:{getElementById(id){return selects[id];},getElementsByTagName(){
+        const controls=people.map((p,i)=>({id:'draft'+i}));
+        return fault==='descending'?controls.reverse():controls;
+      }},
+      frames:[{document:{getElementsByTagName(){return radios;}}}],
+      PrtcpList:{toArray(){return people;}},
+      fncAdd(){adds++;people.push({ID:current.id,name:current.value});draw();},
+      fncUp(){assert.notEqual(fault,'descending');if(fault!=='noMove'){[people[focus],people[focus-1]]=[people[focus-1],people[focus]];draw();}},
+      fncDown(){assert.equal(fault,'descending');[people[focus],people[focus-1]]=[people[focus-1],people[focus]];draw();},
+      fncVerify(){verified++;}});
+    const apply=()=>c.wxsAction('approval_prepend_cooperators',{route,count:2,drafter:'author'});
+    if(['ok','resume','descending'].includes(fault)){
+      assert.equal(apply().ordered,true);c.flush();assert.equal(verified,0);
+      c.wxsAction('approval_route_confirm',{route,newLine:true});c.flush();assert.equal(verified,1);
+      assert.deepEqual(people.map(p=>p.ID),['author','staff0','staff1','staff2','staff3']);
+      assert.deepEqual(people.slice(1,3).map(p=>p.role),['협조','협조']);
+      assert.equal(people[3],original[1]);assert.equal(people[4],original[2]);
+      assert.equal(adds,fault==='resume'?1:2);
+    }else{
+      assert.throws(apply);c.flush();assert.equal(verified,0);
+      if(fault!=='noMove')assert.equal(adds,0);
+    }
+  }
+});
 function routeFixture() {
   const participants=[{ID:'drafter'}], selects={};let selected=null, verified=0;
   const names=['가상 연구부장','가상 교감','가상 교장'];

@@ -338,7 +338,19 @@ function wxsAction(action, p) {
         }
         var existing = PrtcpList.toArray(), summary = [];
         for (var ep = 0; ep < existing.length; ep++) summary.push({id: String(existing[ep].ID), name: String(existing[ep].name), position: String(existing[ep].positionName), role: String(existing[ep].hoxDisplayString)});
-        return {participants: summary, candidates: people, controls: options};
+        var routeButtons = [], tags = ["a", "button", "input", "img"];
+        for (var ki = 0; ki < tags.length; ki++) {
+            var items = document.getElementsByTagName(tags[ki]);
+            for (var bi = 0; bi < items.length && routeButtons.length < 55; bi++) {
+                var btn = items[bi], clickName = String(btn.getAttribute("onclick") || btn.getAttribute("href") || "");
+                var handler = clickName.match(/\b(fnc\w+|[a-zA-Z]\w*(?:Up|Down|Move|Add)\w*)\s*\(/);
+                if (tags[ki] === "input" && !/^(button|image)$/.test(btn.type)) continue;
+                var caption = String(btn.title || btn.alt || btn.innerText || (btn.type === "button" ? btn.value : "") || "").replace(/^\s+|\s+$/g, "");
+                if (handler && /^(fncAdd|fncUp|fncDown|fncVerify)$/.test(handler[1]))
+                    routeButtons.push({id:String(btn.id || ""), label:caption.slice(0,34), handler:handler[1]});
+            }
+        }
+        return {participants: summary, candidates: people, controls: options, route_buttons: routeButtons};
     }
     if (action === "approval_cancel") {
         need(typeof PrtcpList !== "undefined" && PrtcpList.toArray().length === 1 && typeof closeWnd === "function", "Only an unchanged drafter-only selector can close");
@@ -374,6 +386,91 @@ function wxsAction(action, p) {
         var confirmedRoute = [];
         for (var cr = 0; cr < resolved.length; cr++) confirmedRoute.push({name: p.route[cr].name, id: resolved[cr].id, role: p.route[cr].role});
         return wxsAction("approval_route_confirm", {route: confirmedRoute, newLine: true});
+    }
+    if (action === "approval_prepend_cooperators") {
+        need(typeof rInfo === "object" && rInfo.appType === "sancgian" && !rInfo.docProcessed &&
+             typeof PrtcpList !== "undefined" && typeof fncAdd === "function" &&
+             typeof fncUp === "function" && typeof fncVerify === "function", "Expected draft route controls");
+        var plan = p.route, n = p.count, originalTail = PrtcpList.toArray(), proposed = [], known = {};
+        need(n >= 1 && n <= 8 && n === Math.floor(n) && plan.length === n + 2 &&
+             plan[n].role === "검토" && plan[n+1].role === "결재", "Expected cooperation then review and approval");
+        need(originalTail.length >= 3 && originalTail.length <= plan.length + 1 &&
+             originalTail[0].ID === p.drafter && originalTail[0].hoxDisplayString === "기안", "Drafter changed");
+        known[p.drafter] = true;
+        for (var co = 0; co < plan.length; co++) {
+            var entry = plan[co], matches = [];
+            need(entry.id && entry.name && !known[entry.id] && (co >= n || entry.role === "협조"), "Invalid cooperation target");
+            known[entry.id] = true;
+            for (var cf = 0; cf < frames.length; cf++) {
+                var inputsCo = frames[cf].document.getElementsByTagName("input");
+                for (var jco = 0; jco < inputsCo.length; jco++) {
+                    var radioCo = inputsCo[jco];
+                    if (radioCo.type === "radio" && radioCo.name === "partSelRadio" && !radioCo.disabled &&
+                        String(radioCo.id) === entry.id && String(radioCo.value) === entry.name) matches.push(radioCo);
+                }
+            }
+            need(matches.length === 1, "Expected unique current organization candidates before any edit");
+            proposed.push(matches[0]);
+        }
+        var checkLine = function () {
+            var rows = PrtcpList.toArray(), tail = n, present = {}, added = 0;
+            need(rows.length >= 3 && rows.length <= plan.length + 1 && rows[0].ID === p.drafter, "Unexpected line length or drafter");
+            for (var lineIndex = 1; lineIndex < rows.length; lineIndex++) {
+                var item = rows[lineIndex], foundIndex = -1;
+                for (var targetIndex = 0; targetIndex < plan.length; targetIndex++) {
+                    if (plan[targetIndex].id === item.ID && plan[targetIndex].name === item.name) foundIndex = targetIndex;
+                }
+                need(foundIndex >= 0 && !present[item.ID], "Unexpected or duplicate participant");
+                if (foundIndex >= n) need(foundIndex === tail++, "Existing reviewer and approver must stay in order");
+                else added++;
+                present[item.ID] = lineIndex;
+            }
+            need(tail === n + 2, "Original approval participants missing");
+            return {index:present, added:added};
+        };
+        var stateCo = checkLine();
+        for (var ix = 0; ix < n; ix++) {
+            var desired = plan[ix], idxCo = stateCo.index[desired.id];
+            if (!idxCo) {
+                var choice = proposed[ix];
+                need(choice.id === desired.id && choice.value === desired.name && !choice.disabled, "Candidate changed");
+                choice.click(); fncAdd();
+                var nextCo = checkLine();
+                need(nextCo.added === stateCo.added + 1 && nextCo.index[desired.id], "Cooperator addition unconfirmed");
+                stateCo = nextCo; idxCo = stateCo.index[desired.id];
+            }
+            need(idxCo >= ix + 1, "Unexpected cooperator order");
+            while (idxCo > ix + 1) {
+                var coControl = el("draft" + idxCo);
+                need(String(coControl.parentNode.parentNode.innerText).indexOf(desired.name) >= 0 &&
+                     !coControl.disabled, "Cooperation row is not movable");
+                coControl.focus();
+                need(checkLine().index[desired.id] === idxCo, "Selected cooperator changed");
+                // The selector can render the last signer first. Move the new
+                // row toward the drafter according to the actual select order.
+                var controlsCo = document.getElementsByTagName("select"), orderCo = [];
+                for (var cci = 0; cci < controlsCo.length; cci++) {
+                    if (/^draft\d+$/.test(controlsCo[cci].id)) orderCo.push(Number(controlsCo[cci].id.slice(5)));
+                }
+                need(orderCo.length === PrtcpList.toArray().length, "Incomplete route controls");
+                var reverseCo = orderCo[0] !== 0;
+                for (var oci = 0; oci < orderCo.length; oci++)
+                    need(orderCo[oci] === (reverseCo ? orderCo.length - 1 - oci : oci), "Nonsequential route controls");
+                if (reverseCo) {
+                    need(typeof fncDown === "function", "Missing native move down control");
+                    fncDown();
+                } else fncUp();
+                stateCo = checkLine();
+                need(stateCo.index[desired.id] === idxCo - 1, "Native move did not move exactly one position");
+                idxCo--;
+            }
+        }
+        // Let the selector finish redrawing after the last native movement.
+        // A separate guarded readback precedes role selection and confirmation.
+        var ordered = checkLine();
+        for (var coIndex = 0; coIndex < plan.length; coIndex++)
+            need(ordered.index[plan[coIndex].id] === coIndex + 1, "Unexpected order after moving cooperators");
+        return {ordered:true};
     }
     if (action === "approval_route_confirm") {
         need(typeof rInfo === "object" && rInfo.appType === "sancgian" && typeof PrtcpList !== "undefined" && typeof fncVerify === "function", "Expected a draft approval selector");
